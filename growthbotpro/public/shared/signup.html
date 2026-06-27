@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GrowthBot — Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#5865F2;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .card{background:white;border-radius:16px;padding:40px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.25)}
+    .logo{text-align:center;margin-bottom:28px}
+    .logo-icon{width:60px;height:60px;background:#5865F2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px}
+    h1{font-size:22px;font-weight:700;color:#1a1a2e;text-align:center}
+    p{color:#888;font-size:14px;text-align:center;margin-top:4px}
+    label{display:block;font-size:13px;font-weight:500;color:#444;margin:18px 0 5px}
+    input{width:100%;padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;outline:none;font-family:'Inter',sans-serif;transition:border-color 0.2s}
+    input:focus{border-color:#5865F2}
+    button{width:100%;padding:13px;background:#5865F2;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:20px;font-family:'Inter',sans-serif;transition:background 0.2s}
+    button:hover{background:#4752c4}
+    .error{background:#fff0f0;border:1px solid #ffcccc;color:#cc0000;padding:10px;border-radius:8px;font-size:13px;margin-top:14px;display:none;text-align:center}
+    .footer{text-align:center;margin-top:20px;font-size:13px;color:#888}
+    .footer a{color:#5865F2;text-decoration:none;font-weight:500}
+    .features{background:#f8f9ff;border-radius:10px;padding:14px;margin-bottom:4px}
+    .feature{display:flex;align-items:center;gap:8px;font-size:13px;color:#555;margin-bottom:6px}
+    .feature:last-child{margin-bottom:0}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <h1>GrowthBot</h1>
+      <p>Create your free account</p>
+    </div>
+    <div class="features">
+      <div class="feature">✅ Monitor unlimited servers</div>
+      <div class="feature">✅ Get notified on Discord instantly</div>
+      <div class="feature">✅ Full activity dashboard</div>
+    </div>
+    <label>Email</label>
+    <input type="email" id="email" placeholder="you@example.com" autofocus/>
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Min. 6 characters"/>
+    <button onclick="signup()">Create Account →</button>
+    <div class="error" id="error"></div>
+    <div class="footer">Already have an account? <a href="/login">Login</a></div>
+  </div>
+  <script>
+    async function signup() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('error');
+      err.style.display = 'none';
+      const res = await fetch('/api/signup', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = '/';
+      } else {
+        err.textContent = data.error || 'Something went wrong';
+        err.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GrowthBot — My Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#f2f3f5;color:#1a1a2e}
+    .nav{background:#5865F2;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:10}
+    .nav-logo{color:white;font-weight:700;font-size:18px}
+    .nav-right{display:flex;align-items:center;gap:12px}
+    .nav-email{color:rgba(255,255,255,0.7);font-size:13px}
+    .nav-logout{background:rgba(255,255,255,0.2);color:white;border:none;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif}
+    .nav-logout:hover{background:rgba(255,255,255,0.3)}
+    .tabs{background:white;border-bottom:1px solid #e3e5e8;display:flex;padding:0 28px}
+    .tab{padding:14px 20px;font-size:14px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s}
+    .tab:hover{color:#5865F2}
+    .tab.active{color:#5865F2;border-bottom-color:#5865F2}
+    .content{max-width:860px;margin:28px auto;padding:0 24px}
+    .page{display:none}
+    .page.active{display:block}
+    .alert{background:#fff8e1;border:1px solid #ffd54f;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:14px;color:#7a5c00;display:flex;align-items:center;gap:10px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+    .stat{background:white;border-radius:10px;padding:18px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+    .stat-number{font-size:30px;font-weight:700;color:#5865F2}
+    .stat-label{font-size:12px;color:#888;margin-top:3px}
+    .card{background:white;border-radius:10px;padding:22px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .card-title{font-size:15px;font-weight:600}
+    .discord-setup{background:#f0f2ff;border:1.5px solid #c5caff;border-radius:10px;padding:18px}
+    .discord-row{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .discord-input{flex:1;padding:10px 13px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;outline:none;font-family:'Inter',sans-serif}
+    .discord-input:focus{border-color:#5865F2}
+    .btn{padding:9px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all 0.15s}
+    .btn-primary{background:#5865F2;color:white}
+    .btn-primary:hover{background:#4752c4}
+    .btn-danger{background:#fff0f0;color:#cc0000}
+    .btn-danger:hover{background:#ffe0e0}
+    .btn-gray{background:#f2f3f5;color:#555}
+    .btn-gray:hover{background:#e8e9ec}
+    .btn-sm{padding:6px 12px;font-size:12px}
+    .btn-ghost{background:transparent;border:1.5px solid #e0e0e0;color:#666;padding:9px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+    .server-item{display:flex;align-items:center;gap:12px;padding:14px;background:#f8f9fa;border-radius:8px;margin-bottom:8px;border:1px solid #e8e9ec}
+    .server-icon{width:40px;height:40px;background:#5865F2;border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;flex-shrink:0}
+    .server-info{flex:1;min-width:0}
+    .server-name{font-weight:600;font-size:14px}
+    .server-id{font-size:11px;color:#888;margin-top:2px}
+    .server-actions{display:flex;align-items:center;gap:8px}
+    .badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600}
+    .badge-green{background:#e8f8f1;color:#2d9b6b}
+    .badge-gray{background:#f0f0f0;color:#888}
+    .toggle{position:relative;width:40px;height:22px;cursor:pointer}
+    .toggle input{display:none}
+    .toggle-track{position:absolute;inset:0;background:#ccc;border-radius:11px;transition:background 0.2s}
+    .toggle input:checked + .toggle-track{background:#43b581}
+    .toggle-thumb{position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:3px;left:3px;transition:transform 0.2s;pointer-events:none}
+    .toggle input:checked ~ .toggle-thumb{transform:translateX(18px)}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:#888;padding:8px 12px;border-bottom:1px solid #eee}
+    td{padding:11px 12px;font-size:13px;border-bottom:1px solid #f5f5f5}
+    tr:last-child td{border-bottom:none}
+    .empty{text-align:center;padding:40px;color:#aaa}
+    .empty-icon{font-size:36px;margin-bottom:10px}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:white;border-radius:14px;padding:28px;width:100%;max-width:440px;margin:16px;animation:pop 0.2s ease}
+    @keyframes pop{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+    .modal-title{font-size:17px;font-weight:700;margin-bottom:20px}
+    .form-group{margin-bottom:16px}
+    .form-label{display:block;font-size:13px;font-weight:500;margin-bottom:5px;color:#444}
+    .form-input{width:100%;padding:10px 13px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;outline:none;font-family:'Inter',sans-serif;transition:border-color 0.2s}
+    .form-input:focus{border-color:#5865F2}
+    .form-hint{font-size:11px;color:#888;margin-top:4px}
+    .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
+    .toast{position:fixed;bottom:24px;right:24px;padding:13px 18px;border-radius:8px;font-size:13px;font-weight:500;color:white;opacity:0;transform:translateY(16px);transition:all 0.25s;z-index:200}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .toast.success{background:#43b581}
+    .toast.error{background:#f04747}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo">⚡ GrowthBot</div>
+  <div class="nav-right">
+    <span class="nav-email" id="nav-email"></span>
+    <button class="nav-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview',this)">📊 Overview</div>
+  <div class="tab" onclick="showTab('servers',this)">🌐 Servers</div>
+  <div class="tab" onclick="showTab('logs',this)">📋 Activity</div>
+  <div class="tab" onclick="showTab('settings',this)">⚙️ Settings</div>
+</div>
+<div class="content">
+
+  <!-- Overview -->
+  <div class="page active" id="page-overview">
+    <div id="discord-alert" style="display:none" class="alert">
+      ⚠️ <span>You haven't set your Discord ID yet. Go to <strong>Settings</strong> to set it up so you can receive notifications.</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-number" id="s-servers">—</div><div class="stat-label">Servers</div></div>
+      <div class="stat"><div class="stat-number" id="s-active">—</div><div class="stat-label">Active</div></div>
+      <div class="stat"><div class="stat-number" id="s-joins">—</div><div class="stat-label">Total Joins</div></div>
+      <div class="stat"><div class="stat-number" id="s-today">—</div><div class="stat-label">Today</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Recent Activity</div>
+        <button class="btn btn-gray btn-sm" onclick="loadOverview()">↻ Refresh</button>
+      </div>
+      <div id="recent-list"></div>
+    </div>
+  </div>
+
+  <!-- Servers -->
+  <div class="page" id="page-servers">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">My Monitored Servers</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal()">+ Add Server</button>
+      </div>
+      <div id="servers-list"></div>
+    </div>
+  </div>
+
+  <!-- Logs -->
+  <div class="page" id="page-logs">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">All Join Activity</div>
+        <button class="btn btn-gray btn-sm" onclick="loadLogs()">↻ Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>Username</th><th>Server</th><th>Time</th></tr></thead>
+        <tbody id="logs-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Discord Notifications</div></div>
+      <div class="discord-setup">
+        <div style="font-weight:600;margin-bottom:4px">Your Discord User ID</div>
+        <div style="font-size:13px;color:#555;margin-bottom:12px">
+          The bot will send you a Discord DM every time someone joins one of your servers.<br><br>
+          <strong>How to get your Discord ID:</strong><br>
+          1. Open Discord → Settings → Advanced → Turn ON Developer Mode<br>
+          2. Right-click your username → Copy User ID<br>
+          3. Paste it below
+        </div>
+        <div class="discord-row">
+          <input class="discord-input" id="discord-id-input" placeholder="e.g. 357849201736589312"/>
+          <button class="btn btn-primary" onclick="saveDiscordId()">Save</button>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:8px" id="discord-current"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add Server Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Add Server to Monitor</div>
+    <div class="form-group">
+      <label class="form-label">Server ID *</label>
+      <input class="form-input" id="input-id" placeholder="e.g. 1490228959168692265"/>
+      <div class="form-hint">Right-click server name in Discord → Copy Server ID (need Developer Mode ON)</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Server Name *</label>
+      <input class="form-input" id="input-name" placeholder="e.g. My Friend John's Server"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addServer()">Add Server</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentUser = null;
+
+  async function init() {
+    const res = await fetch('/api/me');
+    if (!res.ok) return window.location.href = '/login';
+    currentUser = await res.json();
+    document.getElementById('nav-email').textContent = currentUser.email;
+    if (!currentUser.discordId) {
+      document.getElementById('discord-alert').style.display = 'flex';
+    }
+    loadOverview();
+  }
+
+  function showTab(name, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    el.classList.add('active');
+    if (name === 'overview') loadOverview();
+    if (name === 'servers') loadServers();
+    if (name === 'logs') loadLogs();
+    if (name === 'settings') loadSettings();
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast show ${type}`;
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  async function loadOverview() {
+    const [stats, logs] = await Promise.all([
+      fetch('/api/me/stats').then(r => r.json()),
+      fetch('/api/me/logs').then(r => r.json())
+    ]);
+    document.getElementById('s-servers').textContent = stats.totalServers;
+    document.getElementById('s-active').textContent = stats.activeServers;
+    document.getElementById('s-joins').textContent = stats.totalJoins;
+    document.getElementById('s-today').textContent = stats.todayJoins;
+    const el = document.getElementById('recent-list');
+    if (!logs.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">🕐</div><p>No activity yet. Add a server to start monitoring.</p></div>';
+      return;
+    }
+    el.innerHTML = logs.slice(0, 8).map(l => `
+      <div class="server-item">
+        <div class="server-icon" style="background:#43b581">👤</div>
+        <div class="server-info">
+          <div class="server-name">${l.username}</div>
+          <div class="server-id">joined ${l.guildName}</div>
+        </div>
+        <div style="font-size:12px;color:#aaa">${timeAgo(l.timestamp)}</div>
+      </div>
+    `).join('');
+  }
+
+  async function loadServers() {
+    const servers = await fetch('/api/me/servers').then(r => r.json());
+    const el = document.getElementById('servers-list');
+    if (!servers.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">🌐</div><p>No servers added yet.<br>Click "+ Add Server" to start monitoring.</p></div>';
+      return;
+    }
+    el.innerHTML = servers.map(s => `
+      <div class="server-item">
+        <div class="server-icon">🏠</div>
+        <div class="server-info">
+          <div class="server-name">${s.name}</div>
+          <div class="server-id">ID: ${s.guildId}</div>
+        </div>
+        <div class="server-actions">
+          <span class="badge ${s.active ? 'badge-green' : 'badge-gray'}">${s.active ? 'Active' : 'Paused'}</span>
+          <label class="toggle">
+            <input type="checkbox" ${s.active ? 'checked' : ''} onchange="toggleServer('${s.guildId}')"/>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <button class="btn btn-danger btn-sm" onclick="deleteServer('${s.guildId}')">Remove</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openModal() { document.getElementById('modal').classList.add('open'); document.getElementById('input-id').focus(); }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.getElementById('input-id').value = '';
+    document.getElementById('input-name').value = '';
+  }
+
+  async function addServer() {
+    const guildId = document.getElementById('input-id').value.trim();
+    const name = document.getElementById('input-name').value.trim();
+    if (!guildId || !name) { showToast('Fill in both fields', 'error'); return; }
+    const res = await fetch('/api/me/servers', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ guildId, name })
+    });
+    const data = await res.json();
+    if (data.success) { showToast('Server added!'); closeModal(); loadServers(); loadOverview(); }
+    else showToast(data.error || 'Error', 'error');
+  }
+
+  async function toggleServer(guildId) {
+    await fetch(`/api/me/servers/${guildId}/toggle`, { method: 'PATCH' });
+    showToast('Updated!'); loadServers();
+  }
+
+  async function deleteServer(guildId) {
+    if (!confirm('Remove this server?')) return;
+    await fetch(`/api/me/servers/${guildId}`, { method: 'DELETE' });
+    showToast('Removed'); loadServers(); loadOverview();
+  }
+
+  async function loadLogs() {
+    const logs = await fetch('/api/me/logs').then(r => r.json());
+    const body = document.getElementById('logs-body');
+    if (!logs.length) {
+      body.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:28px;color:#aaa">No activity yet</td></tr>';
+      return;
+    }
+    body.innerHTML = logs.map(l => `
+      <tr>
+        <td><strong>${l.username}</strong></td>
+        <td>${l.guildName}</td>
+        <td style="color:#888">${new Date(l.timestamp).toLocaleString()}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadSettings() {
+    const user = await fetch('/api/me').then(r => r.json());
+    if (user.discordId) {
+      document.getElementById('discord-id-input').value = user.discordId;
+      document.getElementById('discord-current').textContent = `✅ Current ID: ${user.discordId}`;
+    }
+  }
+
+  async function saveDiscordId() {
+    const discordId = document.getElementById('discord-id-input').value.trim();
+    if (!discordId) { showToast('Enter your Discord ID', 'error'); return; }
+    const res = await fetch('/api/me/discord', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ discordId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Discord ID saved!');
+      document.getElementById('discord-current').textContent = `✅ Current ID: ${data.discordId}`;
+      document.getElementById('discord-alert').style.display = 'none';
+    } else showToast('Error saving', 'error');
+  }
+
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login';
+  }
+
+  function timeAgo(ts) {
+    const diff = Date.now() - new Date(ts).getTime();
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h/24)}d ago`;
+  }
+
+  init();
+</script>
+</body>
+</html>
